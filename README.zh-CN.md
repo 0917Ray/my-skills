@@ -185,7 +185,14 @@ latexmk -pdf paper_layout_demo.tex
 
 ### Antigravity
 
-将 `skills/` 下的技能目录复制到 Antigravity 全局技能目录（`~/.gemini/config/skills/`）：
+推荐使用 `agy` 一键将本仓库安装为全局插件：
+
+```bash
+git clone https://github.com/0917Ray/my-skills.git
+agy plugin install ./my-skills
+```
+
+或将 `skills/` 下的技能目录手动复制到 Antigravity 全局技能目录（`~/.gemini/config/skills/`）：
 
 ```bash
 mkdir -p ~/.gemini/config/skills

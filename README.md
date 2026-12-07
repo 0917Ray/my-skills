@@ -193,7 +193,14 @@ latexmk -pdf paper_layout_demo.tex
 
 ### Antigravity
 
-Copy the skill folders to your global Antigravity skills directory (`~/.gemini/config/skills/`):
+Install the repository directly as a global Antigravity plugin with `agy`:
+
+```bash
+git clone https://github.com/0917Ray/my-skills.git
+agy plugin install ./my-skills
+```
+
+Or copy individual skill folders to your global Antigravity skills directory (`~/.gemini/config/skills/`):
 
 ```bash
 mkdir -p ~/.gemini/config/skills

@@ -1,0 +1,12 @@
+{
+  "name": "my-skills",
+  "version": "2.0.0",
+  "description": "Custom research skills for Luojia-CityU OKLCH scientific visualization (10 reproducible figure archetypes), academic web color tokens, paper reading, and reproducible ML workflows.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "0917Ray",
+    "url": "https://github.com/0917Ray"
+  },
+  "homepage": "https://github.com/0917Ray/my-skills",
+  "repository": "https://github.com/0917Ray/my-skills"
+}
