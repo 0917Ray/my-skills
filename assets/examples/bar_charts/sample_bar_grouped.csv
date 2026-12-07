@@ -1,13 +1,21 @@
-dataset,method,accuracy,std
-Cora,Baseline A,78.4,0.6
-Cora,Baseline B,79.2,0.5
-Cora,Ours,82.1,0.4
-Citeseer,Baseline A,70.1,0.7
-Citeseer,Baseline B,71.5,0.6
-Citeseer,Ours,74.3,0.5
-PubMed,Baseline A,80.6,0.5
-PubMed,Baseline B,81.0,0.5
-PubMed,Ours,83.2,0.4
-Arxiv,Baseline A,67.8,0.8
-Arxiv,Baseline B,69.1,0.7
-Arxiv,Ours,72.0,0.6
+dataset,method,score,std
+MMLU-Pro,Base SFT,63.8,0.7
+MMLU-Pro,DPO,66.9,0.6
+MMLU-Pro,SimPO,69.2,0.6
+MMLU-Pro,GRPO,71.5,0.5
+MMLU-Pro,Ours,75.4,0.4
+GSM8K,Base SFT,75.2,0.8
+GSM8K,DPO,78.6,0.7
+GSM8K,SimPO,81.0,0.6
+GSM8K,GRPO,84.1,0.5
+GSM8K,Ours,88.2,0.4
+MATH-500,Base SFT,51.8,0.9
+MATH-500,DPO,55.4,0.8
+MATH-500,SimPO,58.6,0.7
+MATH-500,GRPO,62.3,0.6
+MATH-500,Ours,67.4,0.5
+HumanEval+,Base SFT,67.5,0.8
+HumanEval+,DPO,71.2,0.7
+HumanEval+,SimPO,74.6,0.6
+HumanEval+,GRPO,81.4,0.5
+HumanEval+,Ours,79.2,0.5

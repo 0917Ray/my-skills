@@ -1,0 +1,43 @@
+/* Luojia Indigo-Green x CityU Burgundy Web & Academic Homepage Tokens (70:20:10) */
+:root {
+  /* Core Dual-Anchor Swatches */
+  --teal-900: #004E51;     /* Luojia Primary Deep Green (L=0.39) */
+  --teal-700: #02797C;     /* Luojia Mid Teal (L=0.52, light-mode links) */
+  --teal-300: #7FB1B1;     /* Luojia Celadon Mist (L=0.73, dark-mode links) */
+  --teal-050: #EBF3F3;     /* Subtle note callout tint */
+
+  --burgundy-800: #971B49; /* CityU Primary Deep Burgundy (L=0.45, hover & awards) */
+  --burgundy-600: #AC2B5B; /* CityU Mid Crimson (L=0.51) */
+  --burgundy-300: #CC95A1; /* Symmetric Rosewater Mist (L=0.73) */
+  --burgundy-050: #F8EEF1; /* Subtle award badge tint */
+
+  /* Multi-Series Bridge Trio */
+  --slate-600: #4C79A2;    /* Harbour Slate Blue */
+  --ochre-500: #BE8747;    /* Ginkgo Ochre */
+  --plum-600: #80587E;     /* Bauhinia Plum */
+
+  /* Light Mineral Paper Theme (WCAG AA/AAA verified) */
+  --bg-canvas: #F8FAFA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EEF3F3;
+  --text-primary: #182326; /* > 15:1 contrast */
+  --text-muted: #4E5E62;   /* > 6.3:1 contrast */
+  --border-subtle: #D8E2E2;
+
+  --brand-primary: var(--teal-700);
+  --brand-primary-strong: var(--teal-900);
+  --brand-focal: var(--burgundy-800);
+}
+
+[data-theme="dark"] {
+  /* Luojia Night Dark Theme */
+  --bg-canvas: #0D1517;
+  --bg-surface: #131F22;
+  --bg-subtle: #1A292D;
+  --text-primary: #E8F0F0; /* > 15:1 contrast */
+  --text-muted: #95A9AC;   /* > 6.7:1 contrast */
+  --border-subtle: #24363B;
+
+  --brand-primary: #7FB1B1;
+  --brand-focal: #E8A2B5;
+}

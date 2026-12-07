@@ -1,13 +1,13 @@
 \documentclass[10pt,twocolumn]{article}
 
-% A compact two-column mockup for checking how the bundled plots read in a paper.
+% Two-column paper mockup verifying how all 10 transparent vector PDF figures read at publication size.
 \usepackage[
   paperwidth=8.5in,
   paperheight=11in,
-  top=0.62in,
-  bottom=0.68in,
-  left=0.68in,
-  right=0.68in,
+  top=0.56in,
+  bottom=0.60in,
+  left=0.64in,
+  right=0.64in,
   columnsep=0.24in
 ]{geometry}
 \usepackage{graphicx}
@@ -15,110 +15,140 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{subcaption}
+\usepackage{colortbl}
+\usepackage{stfloats}
 
-\definecolor{paperblue}{HTML}{1F4E79}
+\definecolor{burgundytint}{HTML}{F8EEF1}
+
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.92}
+\renewcommand{\dbltopfraction}{0.92}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.88}
+\renewcommand{\dblfloatpagefraction}{0.88}
+
 \captionsetup{
   font=small,
   labelfont=bf,
   labelsep=period,
-  skip=4pt
+  skip=3pt
 }
 \captionsetup[subfigure]{font=footnotesize,labelfont=bf,skip=2pt}
 \setlength{\parindent}{1em}
 \setlength{\parskip}{0pt}
 
-\title{\vspace{-1.2em}\textbf{A Paper-Layout Preview for Scientific Plots}}
-\author{Example Research Group}
+\title{\vspace{-1.4em}\textbf{Luojia Indigo-Green $\times$ CityU Burgundy: Two-Column Paper Figure Layout Preview}}
+\author{Reproducible Scientific Visualization Suite (\texttt{my-skills})}
 \date{}
 
 \begin{document}
 
 \twocolumn[{
   \maketitle
-  \vspace{-1.5em}
+  \vspace{-1.7em}
   \begin{abstract}
-  This compact mockup shows how the repository's vector plots look after
-  insertion into a conventional two-column paper. It includes a regular
-  single-column figure and a full-width figure spanning both columns.
+  This two-page manuscript preview embeds all ten repository vector PDFs (\texttt{pdf.fonttype = 42}, transparent outer canvas) inside a conventional two-column layout. It verifies stroke sharpness, non-piercing soft-core circular markers, gridline-knockout bar glazes, optimal crown stars ($\star$), rounded porcelain correlation tiles, and Pareto frontier trade-offs at actual print scale.
   \end{abstract}
-  \vspace{0.8em}
+  \vspace{0.6em}
 }]
 
-\section{Overview}
-Scientific figures are usually judged at their final publication size rather
-than at the size used during editing. Figure~\ref{fig:single-column} shows a
-typical single-column comparison: two related plots share one caption while
-each subfigure keeps its own local label. The text remains readable at the
-column width, and the axes do not compete with the caption.
+\section{Benchmark Comparisons}
+Scientific figures are evaluated at their final column width rather than on a wide editing monitor. Figure~\ref{fig:bars} pairs our single-series highlighted bar chart with the five-color multi-benchmark grouped comparison inside a single column. Blending $52\%$ series pigment over pure white (\texttt{knockout\_white}) prevents dashed gridlines from muddying light fills while preserving a $100\%$ transparent outer PDF canvas. Bold mineral-ink outlines ($1.95\,\mathrm{pt}$ single, $1.70\,\mathrm{pt}$ grouped) and compact miter crown stars ($\star$) maintain crisp hierarchy even at reduced scale.
 
-\begin{figure}[t]
+\section{Palette Balance \& Training Protocol}
+Following the $70:20:10$ chromatic budget, $70\%$ of the page remains crisp white paper, $20\%$ uses Luojia Deep Green (\texttt{\#004E51}) for primary training dynamics and strong baselines, and $10\%$ reserves CityU Burgundy (\texttt{\#971B49}) for validation signals, Pareto frontiers, and \textbf{Ours} focal accents (Table~\ref{tab:settings}).
+
+\begin{table}[!h]
   \centering
-  \begin{subfigure}[t]{0.485\columnwidth}
-    \includegraphics[width=\linewidth]{../training_curves/sample_llm_training_curves_a_train_loss.pdf}
-    \caption{Training loss.}
-  \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.485\columnwidth}
-    \includegraphics[width=\linewidth]{../training_curves/sample_llm_training_curves_b_val_loss.pdf}
-    \caption{Validation loss.}
-  \end{subfigure}
-  \caption{A single-column figure with two related learning curves. The
-  subfigures are sized against the actual column width rather than an
-  arbitrary slide canvas.}
-  \label{fig:single-column}
-\end{figure}
-
-\section{Experimental setting}
-The mockup uses the same PDF assets that are linked in the repository README.
-Because the source files are vector PDFs, line weights and labels remain sharp
-when the figure is magnified. In practice, this is the point at which overly
-small tick labels, long legends, or excessive whitespace become visible.
-
-Table~\ref{tab:settings} gives the kind of compact context that normally
-appears next to a figure in a methods or experiments section.
-
-\begin{table}[t]
-  \centering
-  \caption{Example training configuration.}
+  \caption{Experimental configuration and visual encoding.}
   \label{tab:settings}
-  \small
-  \begin{tabular}{@{}ll@{}}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{@{}lll@{}}
     \toprule
-    Optimizer & AdamW \\
-    Batch size & 128 \\
-    Warmup steps & 800 \\
-    Evaluation interval & 400 steps \\
+    Component & Specification & Primary Swatch \\
+    \midrule
+    LR Schedule & AdamW, cosine decay & \texttt{\#4C79A2} ($100\%$ alpha) \\
+    Train Smooth & 25 observations & \texttt{\#004E51} + \texttt{\#7FB1B1} \\
+    Eval Interval & Every 250 steps & \texttt{\#971B49} soft-core \texttt{o} \\
+    \rowcolor{burgundytint}
+    Proposed & \textbf{Ours (Luojia-CityU)} & \textbf{86.3 $\pm$ 0.42\%} ($\star$) \\
     \bottomrule
-  \end{tabular}
+  \end{tabular}%
+  }
 \end{table}
 
-The full-width layout in Figure~\ref{fig:full-width} is useful when four
-panels need to be compared together. It also makes the trade-off explicit:
-the panels receive more horizontal space, but the figure consumes the full
-page width and should therefore carry one focused caption rather than several
-independent explanations.
-
-\begin{figure*}[t]
+\begin{figure}[!t]
   \centering
-  \begin{subfigure}[t]{0.235\textwidth}
-    \includegraphics[width=\linewidth]{../training_curves/sample_llm_training_curves_a_train_loss.pdf}
+  \begin{subfigure}[t]{\columnwidth}
+    \includegraphics[width=0.95\linewidth]{../bar_charts/pdf/sample_bar_single.pdf}
+    \caption{Single-series highlighted comparison with burgundy crown star.}
+  \end{subfigure}
+  \vspace{0.25em}
+  \begin{subfigure}[t]{\columnwidth}
+    \includegraphics[width=0.97\linewidth]{../bar_charts/pdf/sample_bar_grouped.pdf}
+    \caption{Multi-benchmark grouped bars with dual-winner optimal stars ($\star$).}
+  \end{subfigure}
+  \caption{Single-column bar comparisons framed by $2.5\,\mathrm{pt}$ mineral-ink spines and $1.70$--$1.95\,\mathrm{pt}$ dark outlines.}
+  \label{fig:bars}
+\end{figure}
+
+\begin{figure*}[!t]
+  \centering
+  \begin{subfigure}[t]{0.242\textwidth}
+    \includegraphics[width=\linewidth]{../training_curves/pdf/sample_llm_training_curves_a_train_loss.pdf}
     \caption{Training loss.}
   \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.235\textwidth}
-    \includegraphics[width=\linewidth]{../training_curves/sample_llm_training_curves_b_val_loss.pdf}
+  \begin{subfigure}[t]{0.242\textwidth}
+    \includegraphics[width=\linewidth]{../training_curves/pdf/sample_llm_training_curves_b_val_loss.pdf}
     \caption{Validation loss.}
   \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.235\textwidth}
-    \includegraphics[width=\linewidth]{../training_curves/sample_llm_training_curves_c_train_vs_val_loss.pdf}
-    \caption{Train vs. validation.}
+  \begin{subfigure}[t]{0.242\textwidth}
+    \includegraphics[width=\linewidth]{../training_curves/pdf/sample_llm_training_curves_c_train_vs_val_loss.pdf}
+    \caption{Train vs.\ validation.}
   \end{subfigure}\hfill
-  \begin{subfigure}[t]{0.235\textwidth}
-    \includegraphics[width=\linewidth]{../training_curves/sample_llm_training_curves_d_lr_schedule.pdf}
+  \begin{subfigure}[t]{0.242\textwidth}
+    \includegraphics[width=\linewidth]{../training_curves/pdf/sample_llm_training_curves_d_lr_schedule.pdf}
     \caption{Learning-rate schedule.}
   \end{subfigure}
-  \caption{A full-width four-panel figure suitable for a paper's training
-  analysis section. The panels share a common visual language while each
-  remains legible at the final two-column width.}
-  \label{fig:full-width}
+  \caption{Full-width four-panel training dynamics exported via \texttt{--mode all-separate --smooth 25 --pdf}.}
+  \label{fig:training-four}
 \end{figure*}
+
+\begin{figure*}[!b]
+  \centering
+  \begin{subfigure}[t]{0.335\textwidth}
+    \includegraphics[width=\linewidth]{../scientific_figures/pdf/sample_scaling_curves.pdf}
+    \caption{Compute scaling \& $\pm 1\,\mathrm{SD}$ bands.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.305\textwidth}
+    \includegraphics[width=\linewidth]{../scientific_figures/pdf/sample_correlation_matrix.pdf}
+    \caption{Rounded-tile correlation matrix.}
+  \end{subfigure}\hfill
+  \begin{subfigure}[t]{0.335\textwidth}
+    \includegraphics[width=\linewidth]{../scientific_figures/pdf/sample_pareto_frontier.pdf}
+    \caption{Accuracy-latency Pareto frontier.}
+  \end{subfigure}
+  \caption{Advanced scientific figures generated by \texttt{plot-scientific-figures} with harmonized $2.5\,\mathrm{pt}$ frames and non-piercing markers.}
+  \label{fig:advanced-three}
+\end{figure*}
+
+To counter spatial-frequency lightness elevation on thin $2\,\mathrm{pt}$ curves, primary strokes sit at $L=0.39$ (\texttt{\#004E51}) and $L=0.45$ (\texttt{\#971B49}), whereas their symmetric $L=0.73$ mist twins (\texttt{\#7FB1B1}, \texttt{\#CC95A1}) form soft $\pm 1\,\mathrm{SD}$ confidence bands.
+
+\newpage
+
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=0.96\columnwidth]{../color_system/pdf/sample_oklch_palette_map.pdf}
+  \caption{Perceptual OKLCH lightness gradient and multi-series role map (\texttt{scientific-color-system}).}
+  \label{fig:oklch}
+\end{figure}
+
+\newpage
+
+\section{Scaling, Drift, and Pareto Analysis}
+Figure~\ref{fig:training-four} arranges the four independent training-curve exports across the top of Page~2: uniform soft-core circles avoid stroke bisection and stagger away from validation steps in panel~(c), while panel~(d) renders the warmup-cosine schedule in full-opacity Harbour Slate (\texttt{\#4C79A2}).
+
+In the left column, Figure~\ref{fig:oklch} maps all nine scientific swatches across the Luojia Teal ($198^\circ$), multi-series bridge, and CityU Burgundy ($4^\circ$) axes. Across the bottom, Figure~\ref{fig:advanced-three} demonstrates multi-method compute scaling laws, the full $N \times N$ rounded-porcelain-tile correlation matrix with uniform bold numbers, and the non-piercing accuracy-latency Pareto frontier. Each figure is backed by a portable bundle (\texttt{<stem>\_data.csv}, \texttt{<stem>\_config.json}, \texttt{<stem>\_plot.py}) for byte-preserving redraw without original logs.
 
 \end{document}

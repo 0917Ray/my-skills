@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import copy
 import csv
+from dataclasses import dataclass
 import json
 import math
 import os
@@ -15,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 os.environ.setdefault(
-    "MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "my-skills-matplotlib-cache")
+    "MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "codex-matplotlib-cache")
 )
 
 try:
@@ -24,8 +25,11 @@ try:
     mpl.use("Agg")
 
     import matplotlib.colors as mcolors
+    from matplotlib.legend_handler import HandlerBase
+    import matplotlib.patches as mpatches
     import matplotlib.pyplot as plt
     import matplotlib.ticker as mticker
+    from matplotlib.transforms import offset_copy
     import numpy as np
 except ModuleNotFoundError as exc:
     missing = exc.name or "required plotting package"
@@ -37,17 +41,15 @@ except ModuleNotFoundError as exc:
 
 def COLORS() -> dict[str, str]:
     return {
-        # Preferred color
-        "blue": "#5B7CA7",
-        "green": "#5E887E",
-        "red": "#BA6580",
-        "purple": "#75668A",
-
-        # Optional color
-        "orange": "#C48755",
-        "cyan": "#5C8FA3",
-        "olive": "#7F8956",
-        "brown": "#8A6A58",
+        # Luojia Indigo-Green x CityU Burgundy 5-color contrast sequence + accents
+        "celadon": "#7FB1B1",
+        "blue": "#4C79A2",
+        "rose": "#CC95A1",
+        "green": "#004E51",
+        "red": "#971B49",
+        "orange": "#BE8747",
+        "purple": "#80587E",
+        "teal_mid": "#02797C",
     }
 
 
@@ -64,9 +66,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "highlight_label": None,
     },
     "figure": {
-        "figsize": [6.8, 4.4],
-        "grouped_figsize": [7.4, 4.6],
-        "dpi": 140,
+        "figsize": [6.8, 4.6],
+        "grouped_figsize": [8.0, 4.7],
+        "dpi": 150,
         "transparent_background": True,
         "tight_layout": True,
     },
@@ -81,43 +83,47 @@ DEFAULT_CONFIG: dict[str, Any] = {
     },
     "colors": {
         **COLORS(),
-        "dark": "#303236",
-        "axis": "#3A3D42",
-        "grid": "#DADDE2",
-        "bar_gray_face": "#C9CED3",
-        "bar_gray_edge": "#AEB5BC",
+        "dark": "#182024",
+        "axis": "#222B2F",
+        "grid": "#E2E7E9",
+        "bar_gray_face": "#9BBEC0",
+        "bar_gray_edge": "#182024",
     },
     "bars": {
-        "bar_width": 0.58,
-        "group_width": 0.74,
-        "face_alpha": 0.5,
-        "edge_alpha": 0.95,
-        "edge_width": 2.0,
+        "bar_width": 0.54,
+        "group_width": 0.78,
+        "group_bar_scale": 0.80,
+        "face_alpha": 0.52,
+        "knockout_white": True,
+        "edge_alpha": 0.98,
+        "edge_width": 1.95,
+        "grouped_edge_width": 1.70,
+        "edge_color": "#182024",
         "color_mode": "highlight",
-        "highlight_color": COLORS()["red"],
+        "highlight_color": "#971B49",
         "palette": list(COLORS().values()),
     },
     "errorbar": {
         "enabled": True,
-        "color": "#3A3D42",
-        "alpha": 0.82,
-        "linewidth": 1.05,
-        "capsize": 3.2,
-        "capthick": 1.05,
+        "color": "#141A1D",
+        "alpha": 0.92,
+        "linewidth": 1.15,
+        "capsize": 3.0,
+        "capthick": 1.15,
     },
     "axis": {
         "target_y_ticks": 6,
         "y_minor_subdivisions": 2,
         "top_margin": 0.24,
-        "label_top_margin": 0.30,
+        "label_top_margin": 0.28,
         "lower_margin": 0.04,
         "zero_baseline": True,
         "x_tick_rotation": 0,
         "y_tick_format": None,
     },
     "grid": {
-        "major_alpha": 0.80,
-        "minor_alpha": 0.28,
+        "major_alpha": 0.85,
+        "minor_alpha": 0.0,
         "major_width": 0.75,
         "minor_width": 0.45,
         "linestyle": "--",
@@ -131,19 +137,34 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "enabled": True,
         "format": "{:.1f}",
         "offset_fraction": 0.035,
-        "fontsize": 9.5,
+        "fontsize": 9.8,
         "reserve_space": True,
         "pad_pixels": 8,
         "max_iter": 4,
     },
+    "best_star": {
+        "enabled": True,
+        "label": "Best result",
+        "inner_ratio": 0.50,
+        "size": 9.0,
+        "grouped_size": 8.5,
+        "face_alpha": 0.96,
+        "edge_color": "#0C1012",
+        "edge_alpha": 1.0,
+        "edge_width": 1.15,
+        "offset_points": 7.8,
+        "pad_pixels": 16,
+        "higher_is_better": True,
+        "face_color": None,
+    },
     "legend": {
         "enabled": True,
-        "loc": "best",
+        "loc": "upper left",
         "grouped_loc": "upper center",
         "grouped_bbox_to_anchor": [0.5, 1.14],
         "frameon": False,
         "ncol": None,
-        "columnspacing": 1.1,
+        "columnspacing": 1.0,
     },
     "text": {
         "title": None,
@@ -163,15 +184,17 @@ DEFAULT_CONFIG: dict[str, Any] = {
 
 
 INTEGER_FIELDS = {"figure.dpi", "output.dpi", "axis.target_y_ticks", "axis.y_minor_subdivisions", "value_labels.max_iter"}
-POSITIVE_FIELDS = {"bars.bar_width", "bars.group_width", "spines.linewidth", "font.size", "font.title_size", "font.label_size", "font.tick_size", "font.legend_size", "value_labels.fontsize"}
-NONNEGATIVE_FIELDS = {"bars.edge_width", "errorbar.linewidth", "errorbar.capsize", "errorbar.capthick", "axis.top_margin", "axis.label_top_margin", "axis.lower_margin", "grid.major_width", "grid.minor_width", "value_labels.offset_fraction", "value_labels.pad_pixels", "legend.columnspacing", "output.pad_inches"}
+POSITIVE_FIELDS = {"bars.bar_width", "bars.group_width", "bars.group_bar_scale", "spines.linewidth", "font.size", "font.title_size", "font.label_size", "font.tick_size", "font.legend_size", "value_labels.fontsize", "best_star.size", "best_star.grouped_size", "best_star.inner_ratio"}
+NONNEGATIVE_FIELDS = {"bars.edge_width", "bars.grouped_edge_width", "errorbar.linewidth", "errorbar.capsize", "errorbar.capthick", "axis.top_margin", "axis.label_top_margin", "axis.lower_margin", "grid.major_width", "grid.minor_width", "value_labels.offset_fraction", "value_labels.pad_pixels", "best_star.edge_width", "best_star.offset_points", "best_star.pad_pixels", "legend.columnspacing", "output.pad_inches"}
 ENUM_FIELDS = {"data.mode": (None, "single", "grouped"), "bars.color_mode": ("highlight", "palette")}
 
 
 def validate_specific_config(config: dict[str, Any]) -> None:
-    for key in ("bar_width", "group_width"):
+    for key in ("bar_width", "group_width", "group_bar_scale"):
         if config["bars"][key] > 1:
             raise ValueError(f"bars.{key}: must not exceed 1.")
+    if not 0 < config["best_star"]["inner_ratio"] < 1:
+        raise ValueError("best_star.inner_ratio: must lie strictly between 0 and 1.")
     try:
         config["value_labels"]["format"].format(1.234)
     except (ValueError, KeyError, IndexError) as exc:
@@ -240,7 +263,13 @@ def validate_config(config: dict[str, Any]) -> None:
             elif path == "output.bbox_inches":
                 if value not in (None, "tight"):
                     fail(path, "expected 'tight' or null.")
-            elif path.startswith("colors.") or key in {"color", "highlight_color"}:
+            elif path == "best_star.label":
+                if value is not None and not isinstance(value, str):
+                    fail(path, "expected a string or null.")
+            elif path in {"bars.edge_color", "best_star.face_color"}:
+                if value is not None and not mcolors.is_color_like(value):
+                    fail(path, "expected a Matplotlib color or null.")
+            elif path == "best_star.edge_color" or path.startswith("colors.") or key in {"color", "highlight_color"}:
                 if not mcolors.is_color_like(value):
                     fail(path, "expected a Matplotlib color.")
             elif isinstance(default, bool):
@@ -330,6 +359,18 @@ def load_config(path: Path | None) -> dict[str, Any]:
 
 def rgba(color: str, alpha: float) -> tuple[float, float, float, float]:
     return mcolors.to_rgba(color, alpha)
+
+
+def bar_fill_rgba(color: str, alpha: float, knockout_white: bool) -> tuple[float, float, float, float]:
+    if not knockout_white:
+        return rgba(color, alpha)
+    r, g, b = mcolors.to_rgb(color)
+    return (
+        r * alpha + (1.0 - alpha),
+        g * alpha + (1.0 - alpha),
+        b * alpha + (1.0 - alpha),
+        1.0,
+    )
 
 
 def to_float(value: Any) -> float:
@@ -519,17 +560,145 @@ def add_value_labels(
     return texts
 
 
-def reserve_space_for_labels(ax: plt.Axes, texts: list[Any], config: dict[str, Any]) -> None:
+def star_vertices(cx: float = 0.0, cy: float = 0.0, outer_r: float = 1.0, inner_r: float = 0.50) -> list[tuple[float, float]]:
+    angles = [math.pi / 2 + k * math.pi / 5 for k in range(10)]
+    radii = [outer_r if k % 2 == 0 else outer_r * inner_r for k in range(10)]
+    return [(cx + r * math.cos(a), cy + r * math.sin(a)) for r, a in zip(radii, angles)]
+
+
+def five_pointed_star_path(inner_r: float = 0.50) -> mpl.path.Path:
+    verts = star_vertices(0.0, 0.0, 1.0, inner_r)
+    verts.append(verts[0])
+    codes = [mpl.path.Path.MOVETO] + [mpl.path.Path.LINETO] * 9 + [mpl.path.Path.CLOSEPOLY]
+    return mpl.path.Path(verts, codes)
+
+
+@dataclass
+class StarLegendProxy:
+    colors: list[str]
+    inner_r: float
+    face_alpha: float
+    edge_color: str
+    edge_alpha: float
+    edge_width: float
+
+
+class StarLegendHandler(HandlerBase):
+    def create_artists(
+        self, legend: Any, orig_handle: StarLegendProxy,
+        xdescent: float, ydescent: float, width: float, height: float,
+        fontsize: float, trans: Any,
+    ) -> list[Any]:
+        cx = xdescent + width * 0.5
+        cy = ydescent + height * 0.48
+        r_out = fontsize * 0.42
+        v = star_vertices(cx, cy, r_out, orig_handle.inner_r)
+        artists: list[Any] = []
+        unique_colors = orig_handle.colors
+        stroke_w = min(orig_handle.edge_width, 1.05)
+        if len(unique_colors) >= 2:
+            # Left half (v0..v5) and right half (v5..v9, v0) split cleanly on vertical axis
+            left_poly = mpatches.Polygon(
+                v[0:6], closed=True,
+                facecolor=rgba(unique_colors[0], orig_handle.face_alpha),
+                edgecolor="none", transform=trans,
+            )
+            right_poly = mpatches.Polygon(
+                v[5:10] + [v[0]], closed=True,
+                facecolor=rgba(unique_colors[1], orig_handle.face_alpha),
+                edgecolor="none", transform=trans,
+            )
+            border_poly = mpatches.Polygon(
+                v, closed=True, facecolor="none",
+                edgecolor=rgba(orig_handle.edge_color, orig_handle.edge_alpha),
+                linewidth=stroke_w,
+                joinstyle="miter", transform=trans,
+            )
+            artists.extend([left_poly, right_poly, border_poly])
+        else:
+            c0 = unique_colors[0] if unique_colors else "#971B49"
+            poly = mpatches.Polygon(
+                v, closed=True,
+                facecolor=rgba(c0, orig_handle.face_alpha),
+                edgecolor=rgba(orig_handle.edge_color, orig_handle.edge_alpha),
+                linewidth=stroke_w,
+                joinstyle="miter", transform=trans,
+            )
+            artists.append(poly)
+        return artists
+
+
+def deep_star_fill_color(bar_color: str, override: str | None = None) -> str:
+    if override is not None:
+        return override
+    r, g, b = mcolors.to_rgb(bar_color)
+    if r > g + 0.08:
+        return "#971B49"
+    if g >= r and g >= b - 0.08:
+        return "#004E51"
+    return bar_color
+
+
+def add_best_star_marker(
+    ax: plt.Axes,
+    x_pos: float,
+    anchor_y: float,
+    bar_color: str,
+    config: dict[str, Any],
+    above_label: bool = False,
+    grouped: bool = False,
+) -> tuple[str, float]:
+    star_cfg = config["best_star"]
+    fig = ax.figure
+    extra_pts = config["value_labels"]["fontsize"] + 1.0 if above_label else 0.0
+    total_offset_pts = star_cfg["offset_points"] + extra_pts
+    trans = offset_copy(ax.transData, fig=fig, x=0.0, y=total_offset_pts, units="points")
+    fill_color = deep_star_fill_color(bar_color, star_cfg["face_color"])
+    star_size = star_cfg["grouped_size"] if grouped else star_cfg["size"]
+    artist = ax.scatter(
+        [x_pos],
+        [anchor_y],
+        s=star_size ** 2,
+        marker=five_pointed_star_path(star_cfg["inner_ratio"]),
+        facecolors=[rgba(fill_color, star_cfg["face_alpha"])],
+        edgecolors=[rgba(star_cfg["edge_color"], star_cfg["edge_alpha"])],
+        linewidths=star_cfg["edge_width"],
+        transform=trans,
+        clip_on=False,
+        zorder=6,
+    )
+    artist.set_joinstyle("miter")
+    return fill_color, total_offset_pts
+
+
+def reserve_space_for_labels(
+    ax: plt.Axes,
+    texts: list[Any],
+    config: dict[str, Any],
+    stars: list[tuple[float, float, float]] | None = None,
+) -> None:
     labels_cfg = config["value_labels"]
-    if not texts or not labels_cfg["reserve_space"]:
+    star_cfg = config["best_star"]
+    has_texts = bool(texts and labels_cfg["reserve_space"])
+    has_stars = bool(stars and star_cfg["enabled"])
+    if not has_texts and not has_stars:
         return
     fig = ax.figure
-    for _ in range(labels_cfg["max_iter"]):
+    for _ in range(max(labels_cfg["max_iter"], 5)):
         fig.canvas.draw()
         renderer = fig.canvas.get_renderer()
-        text_top = max(text.get_window_extent(renderer).y1 for text in texts if text.get_visible())
         axes_top = ax.bbox.y1
-        overflow = text_top + labels_cfg["pad_pixels"] - axes_top
+        overflow = 0.0
+        if has_texts:
+            text_top = max(text.get_window_extent(renderer).y1 for text in texts if text.get_visible())
+            overflow = max(overflow, text_top + labels_cfg["pad_pixels"] - axes_top)
+        if has_stars and stars is not None:
+            pts_to_px = fig.dpi / 72.0
+            star_radius_px = (star_cfg["size"] * 0.55 + star_cfg["edge_width"]) * pts_to_px
+            for x_pos, anchor_y, offset_pts in stars:
+                _, base_py = ax.transData.transform((x_pos, anchor_y))
+                star_top_px = base_py + offset_pts * pts_to_px + star_radius_px
+                overflow = max(overflow, star_top_px + star_cfg["pad_pixels"] - axes_top)
         if overflow <= 0:
             break
         y0, y1 = ax.get_ylim()
@@ -580,6 +749,8 @@ def plot_single_bar(
         palette = bars_cfg["palette"]
         face_colors = [palette[i % len(palette)] for i in range(len(labels))]
         edge_colors = face_colors
+    if bars_cfg["edge_color"] is not None:
+        edge_colors = [bars_cfg["edge_color"]] * len(labels)
 
     yerr = errors if config["errorbar"]["enabled"] else None
     bars = ax.bar(
@@ -587,10 +758,11 @@ def plot_single_bar(
         values,
         yerr=yerr,
         width=bars_cfg["bar_width"],
-        color=[rgba(color, bars_cfg["face_alpha"]) for color in face_colors],
+        color=[bar_fill_rgba(color, bars_cfg["face_alpha"], bars_cfg["knockout_white"]) for color in face_colors],
         edgecolor=[rgba(color, bars_cfg["edge_alpha"]) for color in edge_colors],
         linewidth=bars_cfg["edge_width"],
         error_kw=error_kw(config),
+        zorder=3,
     )
 
     ax.set_xticks(x)
@@ -601,10 +773,46 @@ def plot_single_bar(
     texts = []
     if config["value_labels"]["enabled"]:
         texts = add_value_labels(ax, bars, values, errors, data_span, config)
+    stars_meta: list[tuple[float, float, float]] = []
+    star_colors_used: list[str] = []
+    if config["best_star"]["enabled"] and len(values) > 0:
+        best_idx = int(np.argmax(values) if config["best_star"]["higher_is_better"] else np.argmin(values))
+        err_val = float(errors[best_idx]) if (errors is not None and config["errorbar"]["enabled"]) else 0.0
+        label_offset = config["value_labels"]["offset_fraction"] * data_span if config["value_labels"]["enabled"] else 0.0
+        anchor_y = float(values[best_idx]) + err_val + label_offset
+        bar_center_x = float(bars[best_idx].get_x() + bars[best_idx].get_width() / 2)
+        used_fill, total_pts = add_best_star_marker(
+            ax,
+            bar_center_x,
+            anchor_y,
+            face_colors[best_idx],
+            config,
+            above_label=config["value_labels"]["enabled"],
+        )
+        star_colors_used.append(used_fill)
+        stars_meta.append((bar_center_x, anchor_y, total_pts))
+    star_cfg = config["best_star"]
+    if star_cfg["enabled"] and star_cfg["label"]:
+        proxy = StarLegendProxy(
+            colors=list(dict.fromkeys(star_colors_used)),
+            inner_r=star_cfg["inner_ratio"],
+            face_alpha=star_cfg["face_alpha"],
+            edge_color=star_cfg["edge_color"],
+            edge_alpha=star_cfg["edge_alpha"],
+            edge_width=star_cfg["edge_width"],
+        )
+        ax.legend(
+            [proxy],
+            [star_cfg["label"]],
+            loc=config["legend"]["loc"],
+            frameon=config["legend"]["frameon"],
+            handler_map={StarLegendProxy: StarLegendHandler()},
+            handlelength=1.6,
+        )
     apply_text(ax, config)
     if config["figure"]["tight_layout"]:
         fig.tight_layout()
-    reserve_space_for_labels(ax, texts, config)
+    reserve_space_for_labels(ax, texts, config, stars=stars_meta)
     return fig
 
 
@@ -630,32 +838,74 @@ def plot_grouped_bar(
         if errors is not None and config["errorbar"]["enabled"]:
             yerr = errors[:, j]
         color = palette[j % len(palette)]
+        edge_color = bars_cfg["edge_color"] if bars_cfg["edge_color"] is not None else color
         ax.bar(
             x + offsets[j],
             values[:, j],
             yerr=yerr,
-            width=bar_width * 0.88,
+            width=bar_width * bars_cfg["group_bar_scale"],
             label=name,
-            color=rgba(color, bars_cfg["face_alpha"]),
-            edgecolor=rgba(color, bars_cfg["edge_alpha"]),
-            linewidth=bars_cfg["edge_width"],
+            color=bar_fill_rgba(color, bars_cfg["face_alpha"], bars_cfg["knockout_white"]),
+            edgecolor=rgba(edge_color, bars_cfg["edge_alpha"]),
+            linewidth=bars_cfg["grouped_edge_width"],
             error_kw=error_kw(config),
+            zorder=3,
         )
 
     ax.set_xticks(x)
     ax.set_xticklabels(group_labels, rotation=config["axis"]["x_tick_rotation"])
     apply_axis_style(ax, values, errors, config, value_labels=False)
+    stars_meta: list[tuple[float, float, float]] = []
+    star_colors_used: list[str] = []
+    if config["best_star"]["enabled"] and n_groups > 0 and n_series > 0:
+        for g in range(n_groups):
+            best_j = int(
+                np.argmax(values[g, :])
+                if config["best_star"]["higher_is_better"]
+                else np.argmin(values[g, :])
+            )
+            err_val = float(errors[g, best_j]) if (errors is not None and config["errorbar"]["enabled"]) else 0.0
+            anchor_y = float(values[g, best_j]) + err_val
+            x_pos = float(x[g] + offsets[best_j])
+            win_color = palette[best_j % len(palette)]
+            used_fill, total_pts = add_best_star_marker(
+                ax, x_pos, anchor_y, win_color, config, above_label=False, grouped=True
+            )
+            if used_fill not in star_colors_used:
+                star_colors_used.append(used_fill)
+            stars_meta.append((x_pos, anchor_y, total_pts))
     apply_text(ax, config)
     if legend_cfg["enabled"]:
-        ncol = legend_cfg["ncol"] or min(n_series, 3)
+        handles, labels_list = ax.get_legend_handles_labels()
+        star_cfg = config["best_star"]
+        handler_map: dict[Any, Any] = {}
+        if star_cfg["enabled"] and star_cfg["label"]:
+            # Order green left, burgundy right when both appear
+            ordered = sorted(star_colors_used, key=lambda c_hex: 0 if c_hex == "#004E51" else 1)
+            proxy = StarLegendProxy(
+                colors=ordered,
+                inner_r=star_cfg["inner_ratio"],
+                face_alpha=star_cfg["face_alpha"],
+                edge_color=star_cfg["edge_color"],
+                edge_alpha=star_cfg["edge_alpha"],
+                edge_width=star_cfg["edge_width"],
+            )
+            handles.append(proxy)
+            labels_list.append(star_cfg["label"])
+            handler_map[StarLegendProxy] = StarLegendHandler()
+        ncol = legend_cfg["ncol"] or min(len(handles), 6)
         ax.legend(
+            handles,
+            labels_list,
             loc=legend_cfg["grouped_loc"],
             bbox_to_anchor=tuple(legend_cfg["grouped_bbox_to_anchor"]),
             ncol=ncol,
             columnspacing=legend_cfg["columnspacing"],
+            handler_map=handler_map,
         )
     if config["figure"]["tight_layout"]:
         fig.tight_layout()
+    reserve_space_for_labels(ax, [], config, stars=stars_meta)
     return fig
 
 
@@ -773,6 +1023,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--bundle-dir", type=Path, help="Bundle root for data/config/code and png/, pdf/ images; --output supplies the basename.")
     parser.add_argument("--pdf", action="store_true", default=None, help="Also save a companion PDF.")
     parser.add_argument("--no-value-labels", action="store_true")
+    parser.add_argument("--no-best-star", action="store_true")
     parser.add_argument("--no-legend", action="store_true")
     return parser.parse_args()
 
@@ -805,6 +1056,8 @@ def main() -> None:
         config["text"]["ylabel"] = args.ylabel
     if args.no_value_labels:
         config["value_labels"]["enabled"] = False
+    if args.no_best_star:
+        config["best_star"]["enabled"] = False
     if args.no_legend:
         config["legend"]["enabled"] = False
 

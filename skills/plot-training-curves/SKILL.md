@@ -7,7 +7,7 @@ description: Create polished, configurable Matplotlib line plots and plotting-co
 
 ## Overview
 
-Use this skill to turn experiment logs into clean, publication-ready training curves and to guide agents writing reusable plotting code. Prefer the bundled script for repeatability, then patch or extend it only when the user's log format requires custom handling.
+Use this skill to turn experiment logs into clean, publication-ready training curves in the **Luojia Indigo-Green (`#004E51`) × CityU Burgundy (`#971B49`)** house style and to guide agents writing reusable plotting code. Prefer the bundled script for repeatability, then patch or extend it only when the user's log format requires custom handling.
 
 ## Workflow
 
@@ -15,13 +15,13 @@ Use this skill to turn experiment logs into clean, publication-ready training cu
 2. When writing or modifying plotting code, read `references/config-interface.md` for the supported controls and reproducible-data contract.
 3. Use `scripts/plot_training_curves.py` when the data is CSV, TSV, JSONL, JSON, or Hugging Face `trainer_state.json`.
 4. Choose the smallest chart mode that answers the request:
-   - `all-separate` for the standard four independent figures: `(a) training loss`, `(b) validation loss`, `(c) training vs validation loss`, and `(d) learning-rate schedule`.
-   - `training-loss` for training loss only.
-   - `validation-loss` for validation/eval loss only.
-   - `train-vs-val` for comparing training and validation loss.
-   - `lr-schedule` for learning-rate schedule only.
+   - `all-separate` for the standard four independent figures: `(a) Training Loss`, `(b) Validation Loss`, `(c) Training vs. Validation Loss`, and `(d) Learning Rate Schedule`.
+   - `training-loss` for `(a)` training loss only.
+   - `validation-loss` for `(b)` validation/eval loss only.
+   - `train-vs-val` for `(c)` comparing training and validation loss.
+   - `lr-schedule` for `(d)` learning-rate schedule only.
    - `loss-and-lr-panels` only when the user explicitly asks for a combined panel figure.
-5. When analysis code computes the plotted values, persist unsmoothed, full-precision chart-ready values to a separate CSV before drawing; keep sparse evaluation points sparse and retain the original log reference. Deliver the standalone script, editable YAML/JSON config, and CSV at the bundle root, PNG in `png/`, and PDF in `pdf/` for publication use. Changing smoothing or style must redraw from the CSV without restarting training or rerunning analysis. The bundled script generates these companion files automatically from an existing log.
+5. When analysis code computes the plotted values, persist unsmoothed, full-precision chart-ready values to a separate CSV before drawing; keep sparse evaluation points sparse and retain the original log reference. Deliver the standalone script, editable YAML/JSON config, and CSV at the bundle root, PNG in `png/`, and transparent vector PDF in `pdf/` for publication use. Changing smoothing or style must redraw from the CSV without restarting training or rerunning analysis. The bundled script generates these companion files automatically from an existing log.
 6. Treat missing keys, JSON null, and empty metric cells as absent observations; reject malformed/nonfinite measurements. Require strictly increasing x within each metric: reject duplicate or decreasing steps rather than sorting or merging restarted runs. Never silently substitute a record index for missing steps or infer absent metrics. Visually verify the rendered chart and distinguish a smoothed trend from measured values.
 
 ## Script Usage
@@ -31,19 +31,19 @@ Run from the skill directory or pass an absolute path to the script:
 ```bash
 python scripts/plot_training_curves.py trainer_state.json --mode all-separate --smooth 25 --output training_curves.png --pdf
 python scripts/plot_training_curves.py trainer_state.json --mode train-vs-val --smooth 25 --output loss_curve.png --pdf
-python scripts/plot_training_curves.py metrics.csv --mode lr-schedule --output lr_schedule.png
+python scripts/plot_training_curves.py metrics.csv --mode lr-schedule --output lr_schedule.png --pdf
 ```
 
 Use `--spine-width 2.5` to set the frame thickness explicitly; the default is `2.5 pt`.
 
 In `all-separate` mode, `--output training_curves.png` is treated as a prefix and creates:
 
-- `png/training_curves_a_train_loss.png`
-- `png/training_curves_b_val_loss.png`
-- `png/training_curves_c_train_vs_val_loss.png`
-- `png/training_curves_d_lr_schedule.png`
+- `png/training_curves_a_train_loss.png` (and `pdf/training_curves_a_train_loss.pdf` with `--pdf`)
+- `png/training_curves_b_val_loss.png` (and `pdf/training_curves_b_val_loss.pdf`)
+- `png/training_curves_c_train_vs_val_loss.png` (and `pdf/training_curves_c_train_vs_val_loss.pdf`)
+- `png/training_curves_d_lr_schedule.png` (and `pdf/training_curves_d_lr_schedule.pdf`)
 
-Use `--bundle-dir runs/<execution>/plots` to choose the bundle root and `--output <figure>.png` for its basename. Without `--bundle-dir`, the parent of `--output` is the bundle root; a trailing `png/` or `pdf/` parent is treated as the format folder. PNGs go in `png/`, optional PDFs in `pdf/`, and data/config/code remain at the root. Saved bundle paths are config-relative so the entire bundle can be moved and redrawn. See the config reference for path precedence and compatibility.
+Use `--bundle-dir runs/<execution>/plots` to choose the bundle root and `--output <figure>.png` for its basename. Without `--bundle-dir`, the parent of `--output` is the bundle root; a trailing `png/` or `pdf/` parent is treated as the format folder. PNGs go in `png/`, optional PDFs in `pdf/`, and data/config/code remain at the root. Saved bundle paths are config-relative so the entire bundle can be moved and redrawn.
 
 Use the project's named Conda environment with `matplotlib` and `numpy`; YAML input additionally needs `PyYAML`. Do not install project dependencies into `base` or system Python.
 
@@ -62,15 +62,16 @@ Use `--x step` or `--x epoch` when the automatic x-axis choice is not what the u
 
 Use the bundled visual style unless the user requests a different house style:
 
-- Use semantic default colors: training loss green, validation/eval loss red, and learning-rate schedule blue. Use the remaining low-saturation palette colors only for additional series.
-- Use slightly transparent main lines rather than fully opaque strokes; the default script uses RGBA line alpha around `0.92` and line width around `2.0 pt`, which stays slightly lighter than the `2.5 pt` axes frame.
-- Draw markers with semi-transparent fills and near-solid edges: keep `marker_face_alpha` around `0.6`, `marker_edge_alpha` around `0.95`, and `marker_edge_width` around `1.35`.
-- Keep the complete axes frame visible and set its default spine width to `2.5 pt`, using dark neutral axes color. Keep marker edges around `1.35 pt` so they remain subordinate to the stronger frame; preserve config overrides.
-- Transparent background, high-DPI PNG, and vector-friendly PDF/SVG font settings.
-- Smart major/minor ticks with subtle dashed grids.
-- Sparse markers on long curves so dense training logs remain readable.
-- For noisy training loss, plot the raw curve faintly and the smoothed curve prominently when `--smooth` is greater than 1.
-- Keep validation/eval loss markers visible because those points are usually sparse.
+- **Semantic Luojia × CityU Palette**:
+  - Training loss: **Luojia Deep Green `#004E51`** (`linewidth: 2.2`, `line_alpha: 0.95`), with raw unsmoothed observations traced faintly in **Celadon Mist `#7FB1B1`** (`alpha: 0.42`, `linewidth: 0.95`) when `smooth > 1`.
+  - Validation/eval loss: **CityU Deep Burgundy `#971B49`** (`linewidth: 2.15`, `line_alpha: 0.95`).
+  - Learning-rate schedule: **Harbour Slate Blue `#4C79A2`** at **`100%` full opacity (`line_alpha: 1.0`, `linewidth: 2.35`)** so warmup + cosine decay curves look crisp and never washed out.
+- **Uniform Soft-Core Non-Piercing Small Circles (`marker: "o"`, `marker_knockout: true`)**:
+  - All four subfigures (`(a)`–`(d)`) use small circular markers (`5.8–6.0 pt`) whose interiors blend `30%` series color over pure white (`marker_face_alpha: 0.30`, `marker_knockout: true` -> opaque `1.0`-alpha soft tint) framed by `1.65 pt` series-colored rings (`marker_edge_color`). This prevents curve strokes and gridlines from bisecting marker interiors ("线条不穿心"), matching `(b) Validation Loss` across all subfigures. Do not revert to square (`s`), triangle (`^`), or diamond (`D`) markers unless explicitly requested.
+- **Staggered Non-Colliding Markers & Spine Clearance**:
+  - In `(c) Training vs. Validation Loss`, training-curve circles automatically stagger away from validation step coordinates so green and burgundy circles never collide, and horizontal padding (`x_margin = 0.022`) keeps endpoint circles clear of the `2.5 pt` vertical spines.
+- **Closed `2.5 pt` Mineral-Ink Frame (`#283236`)**:
+  - All four spines visible, inward major/minor ticks on all four sides, subtle `#DCE3E5` dashed grid (`0.75 pt`), transparent outer background (`transparent: true`), 300 DPI PNG, and Type-42 TrueType vector PDF fonts.
 - Avoid dual y-axes and combined panels by default. Prefer `all-separate` for full training summaries unless the user explicitly asks for a combined panel figure.
 
 ## Config Interface

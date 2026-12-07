@@ -19,7 +19,7 @@ plots/
 └── pdf/comparison.pdf
 ```
 
-The training script uses the same layout and adds mode-specific suffixes to image basenames for `all-separate`, while sharing one data/config/script bundle. Create only image-format folders actually exported.
+The training script uses the same layout and adds mode-specific suffixes (`_a_train_loss`, `_b_val_loss`, `_c_train_vs_val_loss`, `_d_lr_schedule`) to image basenames for `all-separate`, while sharing one data/config/script bundle. Create only image-format folders actually exported.
 
 - CLI positional input, `--output`, and `--bundle-dir` are relative to the shell directory. Config-specified `data.input`, `output.filename`, and `output.bundle_dir` are relative to the config directory. `data.source` is provenance only and is not read for redraw.
 - An explicit `--bundle-dir` chooses the destination and `--output` supplies the basename. Without it, explicit `--output` chooses its own parent directory, overriding a saved `output.bundle_dir`. Otherwise use config `output.bundle_dir`, falling back to the parent of config `output.filename`. A trailing `png/` or `pdf/` in an inferred output parent denotes the format folder and is removed when choosing the bundle root.
@@ -42,20 +42,78 @@ When generating curves from custom training or analysis code, persist the plotte
     "val_loss_key": "val_loss",
     "lr_key": "learning_rate"
   },
-  "plot": {"mode": "all-separate", "smooth": 7, "title": null, "titles": {"training-loss": "(a) Training Loss", "validation-loss": "(b) Validation Loss", "train-vs-val": "(c) Training vs. Validation Loss", "lr-schedule": "(d) Learning Rate Schedule"}},
-  "figure": {"figsize": [7.2, 4.6], "panel_figsize": [7.4, 5.8], "dpi": 300, "spine_width": 2.5, "transparent": true},
-  "series": {
-    "train_loss": {"color": "#5E887E", "linewidth": 2.0, "line_alpha": 0.92, "marker": "s", "marker_size": 5.0},
-    "val_loss": {"color": "#BA6580", "linewidth": 2.0, "line_alpha": 0.92, "marker": "^", "marker_size": 5.2},
-    "lr": {"color": "#5B7CA7", "linewidth": 2.0, "line_alpha": 0.92, "marker": "D", "marker_size": 4.8}
+  "plot": {
+    "mode": "all-separate",
+    "smooth": 25,
+    "title": null,
+    "titles": {
+      "training-loss": "(a) Training Loss",
+      "validation-loss": "(b) Validation Loss",
+      "train-vs-val": "(c) Training vs. Validation Loss",
+      "lr-schedule": "(d) Learning Rate Schedule"
+    }
   },
-  "axis": {"xlabel": "Step", "x_integer": true, "xlim": null, "ylim": null, "grid": true, "target_x_ticks": 9, "target_y_ticks": 7},
+  "figure": {
+    "figsize": [7.2, 4.6],
+    "panel_figsize": [7.4, 5.8],
+    "dpi": 300,
+    "spine_width": 2.5,
+    "transparent": true
+  },
+  "series": {
+    "train_loss": {
+      "color": "#004E51",
+      "linewidth": 2.2,
+      "line_alpha": 0.95,
+      "marker": "o",
+      "marker_size": 6.0,
+      "marker_face_alpha": 0.30,
+      "marker_knockout": true,
+      "marker_edge_color": "#004E51",
+      "marker_edge_alpha": 0.98,
+      "marker_edge_width": 1.65
+    },
+    "val_loss": {
+      "color": "#971B49",
+      "linewidth": 2.15,
+      "line_alpha": 0.95,
+      "marker": "o",
+      "marker_size": 6.0,
+      "marker_face_alpha": 0.30,
+      "marker_knockout": true,
+      "marker_edge_color": "#971B49",
+      "marker_edge_alpha": 0.98,
+      "marker_edge_width": 1.65
+    },
+    "lr": {
+      "color": "#4C79A2",
+      "linewidth": 2.35,
+      "line_alpha": 1.0,
+      "marker": "o",
+      "marker_size": 5.8,
+      "marker_face_alpha": 0.30,
+      "marker_knockout": true,
+      "marker_edge_color": "#4C79A2",
+      "marker_edge_alpha": 1.0,
+      "marker_edge_width": 1.65
+    }
+  },
+  "axis": {
+    "xlabel": "Step",
+    "x_integer": true,
+    "xlim": null,
+    "ylim": null,
+    "grid": true,
+    "target_x_ticks": 9,
+    "target_y_ticks": 7,
+    "y_margin": 0.07
+  },
   "legend": {"enabled": true, "loc": "best"},
   "output": {"filename": "training_curves.png", "bundle_dir": ".", "pdf": true}
 }
 ```
 
-The supported modes are `auto`, `training-loss`, `validation-loss`, `train-vs-val`, `lr-schedule`, `all-separate`, and `loss-and-lr-panels`. All fields and series marker alpha/edge settings are defined in `DEFAULT_CONFIG` in the bundled script. Do not promise controls absent from that config. `all-separate` requires all three metrics; choose only the available figures when a log does not contain them. A missing or invalid x value on a metric record fails; use `--x index` only when record index is intentionally the experimental x-axis, not as a silent replacement for missing steps.
+The supported modes are `auto`, `training-loss`, `validation-loss`, `train-vs-val`, `lr-schedule`, `all-separate`, and `loss-and-lr-panels`. Setting `series.<name>.marker_knockout: true` blends `marker_face_alpha` of `color` over pure white into an opaque fill so curve strokes never pierce marker centers, while keeping outer figure backgrounds transparent. `all-separate` requires all three metrics; choose only the available figures when a log does not contain them. A missing or invalid x value on a metric record fails; use `--x index` only when record index is intentionally the experimental x-axis, not as a silent replacement for missing steps.
 
 ## Sparse metrics, step identity, and smoothing
 
@@ -63,4 +121,4 @@ A missing metric key, JSON `null`, or an empty/whitespace CSV cell is an absent 
 
 Within each metric, x must increase strictly in input order. Separate train/eval observations may share a step, but duplicate x for the same metric or a decreasing x fails, including concatenated/restarted runs. Select one run or explicitly prepare a documented cumulative-step/deduplication policy upstream. The script never silently sorts, offsets, averages, or removes observations. Use `--x index` only when row order is the intended experimental axis.
 
-`plot.smooth` / `--smooth` is a positive integer counting observations in a centered moving average for training loss. Interior windows contain exactly that many points (capped by series length); even windows include one extra point to the left, and boundaries shrink to available points. Window 1 preserves the raw values. Display raw training data faintly when smoothing; validation values and learning-rate values remain unsmoothed. The saved chart data always retains full-precision raw observations.
+`plot.smooth` / `--smooth` is a positive integer counting observations in a centered moving average for training loss. Interior windows contain exactly that many points (capped by series length); even windows include one extra point to the left, and boundaries shrink to available points. Window 1 preserves the raw values. Display raw training data faintly (`#7FB1B1`, alpha `0.42`) when smoothing; validation values and learning-rate values remain unsmoothed. The saved chart data always retains full-precision raw observations.

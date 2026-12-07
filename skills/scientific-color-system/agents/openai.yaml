@@ -1,0 +1,4 @@
+interface:
+  display_name: "Scientific Color System"
+  short_description: "Luojia Green x CityU Burgundy OKLCH plot & web color system"
+  default_prompt: "Use $scientific-color-system to apply the Luojia Indigo-Green (#004E51) x CityU Burgundy (#971B49) OKLCH palette to scientific plots or academic web themes, or render the OKLCH lightness & role map."

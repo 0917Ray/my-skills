@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plot Scientific Figures"
+  short_description: "Plot scaling curves, tile correlation matrices, and Pareto frontiers"
+  default_prompt: "Use $plot-scientific-figures to generate publication-ready compute scaling curves with uncertainty bands, rounded-tile correlation matrices, or accuracy-latency Pareto frontier scatter plots."

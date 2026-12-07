@@ -1,0 +1,76 @@
+# Luojia Indigo-Green x CityU Burgundy Matplotlib Publication Style
+# Primary strokes: #004E51 (Luojia Deep Green) & #971B49 (CityU Deep Burgundy)
+# Default export: Transparent Vector PDF (Type 42 TrueType fonts) + 300 DPI PNG
+# Usage: plt.style.use("path/to/luojia_cityu.mplstyle")
+
+font.family: sans-serif
+font.sans-serif: Arial, Helvetica, DejaVu Sans
+font.size: 12.0
+mathtext.fontset: stixsans
+axes.unicode_minus: False
+pdf.fonttype: 42
+ps.fonttype: 42
+svg.fonttype: none
+
+figure.figsize: 7.2, 4.6
+figure.dpi: 150
+figure.facecolor: none
+axes.facecolor: none
+savefig.facecolor: none
+savefig.edgecolor: none
+savefig.format: pdf
+savefig.dpi: 300
+savefig.bbox: tight
+savefig.pad_inches: 0.04
+savefig.transparent: True
+
+# Categorical cycle: Luojia Primary Green, CityU Primary Burgundy, Harbour Slate, Ginkgo Ochre, Bauhinia Plum, Celadon Mist
+axes.prop_cycle: cycler('color', ['004E51', '971B49', '4C79A2', 'BE8747', '80587E', '7FB1B1'])
+
+lines.linewidth: 2.1
+lines.markersize: 5.8
+lines.markeredgewidth: 1.65
+lines.solid_capstyle: round
+lines.solid_joinstyle: round
+
+axes.linewidth: 2.5
+axes.edgecolor: 283236
+axes.labelcolor: 283236
+axes.titlecolor: 283236
+axes.labelsize: 12.0
+axes.titlesize: 13.0
+axes.titleweight: regular
+axes.axisbelow: True
+axes.spines.top: True
+axes.spines.right: True
+axes.spines.bottom: True
+axes.spines.left: True
+
+xtick.labelsize: 11.0
+ytick.labelsize: 11.0
+xtick.color: 283236
+ytick.color: 283236
+xtick.direction: in
+ytick.direction: in
+xtick.top: True
+ytick.right: True
+xtick.major.size: 4.2
+ytick.major.size: 4.2
+xtick.major.width: 1.1
+ytick.major.width: 1.1
+xtick.minor.size: 2.2
+ytick.minor.size: 2.2
+xtick.minor.width: 0.8
+ytick.minor.width: 0.8
+
+axes.grid: True
+grid.color: DCE3E5
+grid.linestyle: --
+grid.linewidth: 0.75
+grid.alpha: 0.80
+
+legend.fontsize: 10.5
+legend.frameon: False
+legend.handlelength: 2.2
+legend.handletextpad: 0.6
+legend.labelspacing: 0.35

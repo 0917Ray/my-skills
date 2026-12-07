@@ -1,0 +1,10 @@
+swatch_id,axis_group,hex,x_pos,oklch_l,size_pt,label_zh,label_en,text_color,align,dx_pt,dy_pt,is_primary
+teal-300,teal,#7FB1B1,1.0,0.73,13.5,#7FB1B1 浅青雾,#7FB1B1 Celadon Mist,#283236,left,12.0,-12.5,false
+teal-700,teal,#02797C,1.0,0.52,13.0,#02797C 中靛绿,#02797C Mid Teal,#4E5E62,left,12.0,0.0,false
+teal-900,teal,#004E51,1.0,0.39,15.5,#004E51 主深绿,#004E51 Primary Green,#004E51,left,13.0,3.0,true
+slate-600,bridge,#4C79A2,2.02,0.56,13.0,#4C79A2 蓝灰,#4C79A2 Harbour Slate,#3C6488,center,0.0,15.0,false
+ochre-500,bridge,#BE8747,2.5,0.67,13.0,#BE8747 暖金,#BE8747 Ginkgo Ochre,#9A6A31,center,0.0,-17.0,false
+plum-600,bridge,#80587E,2.92,0.52,13.0,#80587E 暗梅,#80587E Bauhinia Plum,#6E496C,center,0.0,-17.5,false
+burgundy-300,burgundy,#CC95A1,4.18,0.73,13.5,#CC95A1 浅粉雾,#CC95A1 Rosewater Mist,#8D4B5B,right,-12.0,-12.5,false
+burgundy-600,burgundy,#AC2B5B,4.18,0.52,13.0,#AC2B5B 中紫红,#AC2B5B Mid Crimson,#526266,right,-12.0,0.0,false
+burgundy-800,burgundy,#971B49,4.18,0.43,15.5,#971B49 主紫红,#971B49 Primary Burgundy,#971B49,right,-13.0,-1.5,true

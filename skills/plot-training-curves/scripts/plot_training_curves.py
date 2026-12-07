@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any, Iterable
 
 os.environ.setdefault(
-    "MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "my-skills-matplotlib-cache")
+    "MPLCONFIGDIR", str(Path(tempfile.gettempdir()) / "codex-matplotlib-cache")
 )
 
 try:
@@ -76,17 +76,17 @@ X_KEYS = [
 
 def COLORS() -> dict[str, str]:
     return {
-        # Preferred color
-        "blue": "#5B7CA7",
-        "green": "#5E887E",
-        "red": "#BA6580",
-        "purple": "#75668A",
+        # Luojia Indigo-Green x CityU Burgundy primary & bridge palette
+        "green": "#004E51",
+        "red": "#971B49",
+        "blue": "#4C79A2",
+        "purple": "#80587E",
 
-        # Optional color
-        "orange": "#C48755",
-        "cyan": "#5C8FA3",
-        "olive": "#7F8956",
-        "brown": "#8A6A58",
+        # Companion mist & accent colors
+        "orange": "#BE8747",
+        "cyan": "#7FB1B1",
+        "rose": "#CC95A1",
+        "teal_mid": "#02797C",
     }
 
 
@@ -110,15 +110,18 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "figure": {"figsize": [7.2, 4.6], "panel_figsize": [7.4, 5.8], "dpi": 300,
                "spine_width": 2.5, "transparent": True},
     "series": {
-        "train_loss": {"color": COLORS()["green"], "linewidth": 2.0, "line_alpha": 0.92,
-                       "marker": "s", "marker_size": 5.0, "marker_face_alpha": 0.6,
-                       "marker_edge_alpha": 0.95, "marker_edge_width": 1.35},
-        "val_loss": {"color": COLORS()["red"], "linewidth": 2.0, "line_alpha": 0.92,
-                     "marker": "^", "marker_size": 5.2, "marker_face_alpha": 0.6,
-                     "marker_edge_alpha": 0.95, "marker_edge_width": 1.35},
-        "lr": {"color": COLORS()["blue"], "linewidth": 2.0, "line_alpha": 0.92,
-               "marker": "D", "marker_size": 4.8, "marker_face_alpha": 0.6,
-               "marker_edge_alpha": 0.95, "marker_edge_width": 1.35},
+        "train_loss": {"color": "#004E51", "linewidth": 2.2, "line_alpha": 0.95,
+                       "marker": "o", "marker_size": 6.0, "marker_face_alpha": 0.30,
+                       "marker_knockout": True, "marker_edge_color": "#004E51",
+                       "marker_edge_alpha": 0.98, "marker_edge_width": 1.65},
+        "val_loss": {"color": "#971B49", "linewidth": 2.15, "line_alpha": 0.95,
+                     "marker": "o", "marker_size": 6.0, "marker_face_alpha": 0.30,
+                     "marker_knockout": True, "marker_edge_color": "#971B49",
+                     "marker_edge_alpha": 0.98, "marker_edge_width": 1.65},
+        "lr": {"color": "#4C79A2", "linewidth": 2.35, "line_alpha": 1.0,
+               "marker": "o", "marker_size": 5.8, "marker_face_alpha": 0.30,
+               "marker_knockout": True, "marker_edge_color": "#4C79A2",
+               "marker_edge_alpha": 1.0, "marker_edge_width": 1.65},
     },
     "axis": {"target_x_ticks": 9, "target_y_ticks": 7, "y_margin": 0.07,
              "xlim": None, "ylim": None, "grid": True, "xlabel": None,
@@ -200,6 +203,9 @@ def validate_config(config: dict[str, Any]) -> None:
             elif path == "output.bbox_inches":
                 if value not in (None, "tight"):
                     fail(path, "expected 'tight' or null.")
+            elif key == "marker_edge_color":
+                if value is not None and not mcolors.is_color_like(value):
+                    fail(path, "expected a Matplotlib color or null.")
             elif path.startswith("colors.") or key in {"color", "highlight_color"}:
                 if not mcolors.is_color_like(value):
                     fail(path, "expected a Matplotlib color.")
@@ -290,10 +296,10 @@ def load_config(path: Path | None) -> dict[str, Any]:
 
 def neutrals() -> dict[str, str]:
     return {
-        "dark": "#303236",
-        "axis": "#3A3D42",
-        "tick": "#3A3D42",
-        "grid": "#E3E5E8",
+        "dark": "#283236",
+        "axis": "#283236",
+        "tick": "#283236",
+        "grid": "#DCE3E5",
     }
 
 
@@ -336,14 +342,14 @@ def set_line_plot_style(
             "savefig.pad_inches": 0.04,
             "axes.prop_cycle": cycler(
                 color=[
-                    c["blue"],
-                    c["red"],
                     c["green"],
+                    c["red"],
+                    c["blue"],
+                    c["orange"],
                     c["purple"],
                     c["cyan"],
-                    c["orange"],
-                    c["olive"],
-                    c["brown"],
+                    c["rose"],
+                    c["teal_mid"],
                 ]
             ),
             "lines.linewidth": line_width,
@@ -397,14 +403,14 @@ def set_line_plot_style(
 def line_colors() -> list[str]:
     c = COLORS()
     return [
-        c["blue"],
-        c["red"],
         c["green"],
+        c["red"],
+        c["blue"],
+        c["orange"],
         c["purple"],
         c["cyan"],
-        c["orange"],
-        c["olive"],
-        c["brown"],
+        c["rose"],
+        c["teal_mid"],
     ]
 
 
@@ -414,6 +420,17 @@ def markers() -> list[str]:
 
 def rgba(color: str, alpha: float) -> tuple[float, float, float, float]:
     return mcolors.to_rgba(color, alpha)
+
+
+def tint_on_white(color: str, alpha: float) -> tuple[float, float, float, float]:
+    """Blend color over white into an opaque RGBA so underlying line strokes never bisect markers."""
+    r, g, b = mcolors.to_rgb(color)
+    return (
+        r * alpha + (1.0 - alpha),
+        g * alpha + (1.0 - alpha),
+        b * alpha + (1.0 - alpha),
+        1.0,
+    )
 
 
 def auto_marker_indices(
@@ -426,19 +443,12 @@ def auto_marker_indices(
 
     if n_points <= target_markers:
         idx = np.arange(n_points)
+    elif include_endpoints:
+        idx = np.linspace(0, n_points - 1, target_markers, dtype=int)
     else:
-        step = int(np.ceil(n_points / target_markers))
-        idx = np.arange(0, n_points, step)
-
-    if include_endpoints and idx[-1] != n_points - 1:
-        idx = np.r_[idx, n_points - 1]
-
-    if not include_endpoints and n_points > 2:
-        idx = idx[(idx != 0) & (idx != n_points - 1)]
-        if len(idx) == 0:
-            idx = np.array([n_points // 2])
-
-    return idx
+        pad = max(1, n_points // (target_markers * 2))
+        idx = np.linspace(pad, n_points - 1 - pad, target_markers - 1, dtype=int)
+    return np.unique(idx)
 
 
 def plot_line_with_auto_marker(
@@ -456,6 +466,8 @@ def plot_line_with_auto_marker(
     marker_size: float = 5,
     marker_edge_width: float = 1.35,
     marker_face_alpha: float = 0.6,
+    marker_knockout: bool = False,
+    marker_edge_color: str | None = None,
     marker_edge_alpha: float = 0.95,
     zorder: int = 3,
 ) -> None:
@@ -466,21 +478,26 @@ def plot_line_with_auto_marker(
         color = palette[index % len(palette)]
     if marker is None:
         marker = marker_cycle[index % len(marker_cycle)]
+    edge_base = marker_edge_color if marker_edge_color is not None else color
 
-    idx = auto_marker_indices(
-        len(x), target_markers=target_markers, include_endpoints=include_endpoints
+    has_marker = marker not in ("", "none", "None", " ")
+    idx = (
+        auto_marker_indices(len(x), target_markers=target_markers, include_endpoints=include_endpoints)
+        if has_marker
+        else None
     )
+    m_face = tint_on_white(color, marker_face_alpha) if marker_knockout else rgba(color, marker_face_alpha)
 
     ax.plot(
         x,
         y,
         color=rgba(color, line_alpha),
         linewidth=linewidth,
-        marker=marker,
-        markevery=idx,
+        marker=marker if has_marker else "None",
+        markevery=idx if has_marker else None,
         markersize=marker_size,
-        markerfacecolor=rgba(color, marker_face_alpha),
-        markeredgecolor=rgba(color, marker_edge_alpha),
+        markerfacecolor=m_face,
+        markeredgecolor=rgba(edge_base, marker_edge_alpha),
         markeredgewidth=marker_edge_width,
         label=label,
         zorder=zorder,
@@ -498,7 +515,7 @@ def apply_smart_ticks(
     x_minor_subdivisions: int = 2,
     y_minor_subdivisions: int = 2,
     show_y_minor_grid: bool = True,
-    x_margin: float = 0.0,
+    x_margin: float = 0.022,
     y_margin: float = 0.05,
     config: dict[str, Any] | None = None,
 ) -> None:
@@ -758,11 +775,12 @@ def plot_loss_series(
     y_plot = moving_average(series.y, smooth)
 
     if smooth > 1 and len(series.y) > 3 and not validation:
+        raw_tint = "#7FB1B1" if color.upper() == "#004E51" else color
         ax.plot(
             series.x,
             series.y,
-            color=rgba(color, 0.24),
-            linewidth=0.8,
+            color=rgba(raw_tint, 0.42),
+            linewidth=0.95,
             label=None,
             zorder=1,
         )
@@ -779,11 +797,13 @@ def plot_loss_series(
         color=color,
         marker=style["marker"] if style else None,
         linewidth=style["linewidth"] if style else None,
-        target_markers=10 if validation else 9,
+        target_markers=9 if validation else 9,
         include_endpoints=validation,
         marker_size=style["marker_size"] if style else (5.2 if validation else 5.0),
         marker_edge_width=style["marker_edge_width"] if style else 1.35,
         marker_face_alpha=style["marker_face_alpha"] if style else 0.6,
+        marker_knockout=style["marker_knockout"] if style else False,
+        marker_edge_color=style["marker_edge_color"] if style else None,
         marker_edge_alpha=style["marker_edge_alpha"] if style else 0.95,
         line_alpha=style["line_alpha"] if style else 0.92,
         zorder=4 if validation else 3,
@@ -807,6 +827,8 @@ def plot_lr_series(ax: plt.Axes, series: Series, label: str = "Learning rate", c
         marker_size=style["marker_size"] if style else 4.8,
         marker_edge_width=style["marker_edge_width"] if style else 1.35,
         marker_face_alpha=style["marker_face_alpha"] if style else 0.6,
+        marker_knockout=style["marker_knockout"] if style else False,
+        marker_edge_color=style["marker_edge_color"] if style else None,
         marker_edge_alpha=style["marker_edge_alpha"] if style else 0.95,
         line_alpha=style["line_alpha"] if style else 0.92,
     )

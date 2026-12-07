@@ -1,0 +1,11 @@
+model,family,latency_ms,score,bubble_area
+Ours-Small,Ours,6.2,78.4,140
+Ours-Base,Ours,11.5,84.2,210
+Ours-Large,Ours,19.8,87.6,290
+GRPO-7B,Strong Baseline,13.8,80.9,195
+GRPO-14B,Strong Baseline,25.4,84.5,275
+DPO-7B,Standard Alignment,12.9,77.8,190
+DPO-14B,Standard Alignment,24.2,81.6,265
+SFT-7B,Base SFT,12.2,73.5,185
+SFT-14B,Base SFT,23.5,77.4,260
+SFT-32B,Base SFT,41.0,81.2,360
