@@ -36,6 +36,6 @@ This skill codifies the unified **Luojia Indigo-Green (`#004E51`, Hue ≈ `198°
   ```
   Produces `<stem>_data.csv`, `<stem>_config.json`, `<stem>_plot.py`, `png/<stem>.png`, and transparent vector `pdf/<stem>.pdf`.
 - **Matplotlib Style Sheet**: `resources/luojia_cityu.mplstyle` (`plt.style.use(...)`)
-- **Python Palette & Helpers**: `resources/luojia_cityu_palette.py` (`LUOJIA_CITYU_SWATCHES`, `LUOJIA_CITYU_CYCLE`, `GROUPED_BAR_5_PALETTE`, `tint_on_white`, `build_diverging_glaze_cmap`, `apply_luojia_cityu_style`)
+- **Python Palette & Helpers**: `resources/luojia_cityu_palette.py` (`LUOJIA_CITYU_SWATCHES`, `LUOJIA_CITYU_CYCLE`, `SINGLE_BAR_COLORS`, `GROUPED_BAR_5_PALETTE`, `tint_on_white`, `build_diverging_glaze_cmap`, `apply_luojia_cityu_style`)
 - **Web Light/Dark CSS Tokens**: `resources/luojia_cityu_tokens.css`
 - **Full Token & Role Reference**: Read `references/palette-and-web-tokens.md` when theming academic websites (Jekyll/HTML/CSS) or customizing multi-series plot palettes.

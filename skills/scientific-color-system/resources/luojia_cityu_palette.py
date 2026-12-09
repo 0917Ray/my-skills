@@ -10,6 +10,7 @@ LUOJIA_CITYU_SWATCHES: dict[str, str] = {
     "luojia_green": "#004E51",      # Primary structural / training / strong baseline
     "luojia_teal": "#02797C",       # Mid-tone sequential / light-mode link
     "luojia_celadon": "#7FB1B1",    # L=0.73 mist / green uncertainty band / Base SFT
+    "celadon_gray": "#9BBEC0",      # Single-bar baseline base color (#CBDDDE after 0.52 white glaze)
     "cityu_burgundy": "#971B49",    # Primary focal / validation / Ours highlight / Pareto front
     "cityu_crimson": "#AC2B5B",     # Mid-tone diverging positive step
     "cityu_rose": "#CC95A1",        # L=0.73 symmetric mist / burgundy band / 3rd bar
@@ -29,6 +30,12 @@ LUOJIA_CITYU_CYCLE: list[str] = [
     "#80587E",
     "#7FB1B1",
 ]
+
+SINGLE_BAR_COLORS: dict[str, str] = {
+    "baseline": "#9BBEC0",          # Non-focal baselines (#CBDDDE after 0.52 white-knockout glaze)
+    "highlight": "#971B49",         # Focal bar / Ours / optimal (#C988A0 after 0.52 white-knockout glaze)
+    "edge": "#182024",              # Unified 1.95 pt mineral-ink bar outline
+}
 
 GROUPED_BAR_5_PALETTE: list[str] = [
     "#7FB1B1",  # 1. Base SFT (Celadon Mist)

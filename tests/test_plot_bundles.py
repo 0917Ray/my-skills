@@ -97,6 +97,79 @@ class PlotBundleTests(unittest.TestCase):
         self.assertTrue((self.directory / "png" / output.name).exists())
         self.assertIn("0.7100000000001", (self.directory / "single_data.csv").read_text())
 
+    def test_single_bar_strictly_enforces_two_color_highlight_rule(self):
+        spec = importlib.util.spec_from_file_location("bar_under_test", BAR)
+        module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = module
+        try:
+            spec.loader.exec_module(module)
+            expected_base = module.bar_fill_rgba("#9BBEC0", 0.52, True)
+            expected_hi = module.bar_fill_rgba("#971B49", 0.52, True)
+
+            # 1) Auto-matches 'Ours' when highlight_label is omitted
+            cfg = copy_cfg = json.loads(json.dumps(module.DEFAULT_CONFIG))
+            fig = module.plot_single_bar(
+                ["Vanilla SFT", "GRPO", "Ours"],
+                module.np.array([74.6, 82.4, 86.3]),
+                None,
+                copy_cfg,
+                highlight_label=None,
+            )
+            ax = fig.axes[0]
+            module.np.testing.assert_allclose(ax.patches[0].get_facecolor(), expected_base)
+            module.np.testing.assert_allclose(ax.patches[1].get_facecolor(), expected_base)
+            module.np.testing.assert_allclose(ax.patches[2].get_facecolor(), expected_hi)
+            module.plt.close(fig)
+
+            # 2) Auto-highlights optimal (max) bar when neither highlight_label nor 'Ours' exists
+            fig2 = module.plot_single_bar(
+                ["ResNet-50", "ViT-B/16", "ConvNeXt-T"],
+                module.np.array([76.1, 81.8, 79.4]),
+                None,
+                cfg,
+                highlight_label=None,
+            )
+            ax2 = fig2.axes[0]
+            module.np.testing.assert_allclose(ax2.patches[0].get_facecolor(), expected_base)
+            module.np.testing.assert_allclose(ax2.patches[1].get_facecolor(), expected_hi)
+            module.np.testing.assert_allclose(ax2.patches[2].get_facecolor(), expected_base)
+            module.plt.close(fig2)
+
+            # 3) Respects higher_is_better=False when auto-selecting optimal bar
+            cfg_low = json.loads(json.dumps(module.DEFAULT_CONFIG))
+            cfg_low["best_star"]["higher_is_better"] = False
+            fig3 = module.plot_single_bar(
+                ["FP16", "INT4", "INT8"],
+                module.np.array([18.4, 7.9, 11.2]),
+                None,
+                cfg_low,
+                highlight_label=None,
+            )
+            ax3 = fig3.axes[0]
+            module.np.testing.assert_allclose(ax3.patches[0].get_facecolor(), expected_base)
+            module.np.testing.assert_allclose(ax3.patches[1].get_facecolor(), expected_hi)
+            module.np.testing.assert_allclose(ax3.patches[2].get_facecolor(), expected_base)
+            module.plt.close(fig3)
+        finally:
+            sys.modules.pop(spec.name, None)
+
+        # 4) Explicit nonexistent highlight_label fails instead of falling back to palette
+        source = self.write_csv("s.csv", ["method", "score"], [["A", 1.0], ["B", 2.0]])
+        res = self.run_plot(
+            BAR,
+            source,
+            "--mode",
+            "single",
+            "--label-column",
+            "method",
+            "--value-column",
+            "score",
+            "--highlight-label",
+            "MissingLabel",
+            success=False,
+        )
+        self.assertIn("highlight_label", res.stderr)
+
     def test_grouped_bar_with_dual_winner_stars_replots(self):
         source = self.write_csv(
             "source.csv",
@@ -464,6 +537,7 @@ class PlotBundleTests(unittest.TestCase):
     def test_config_validation_reports_field_before_loading_data(self):
         cases = [
             (BAR, {"bars": {"bar_wdith": 0.2}}, "bars.bar_wdith"),
+            (BAR, {"bars": {"color_mode": "palette"}}, "bars.color_mode"),
             (BAR, {"bars": {"face_alpha": 2}}, "bars.face_alpha"),
             (BAR, {"bars": {"bar_width": 0}}, "bars.bar_width"),
             (BAR, {"best_star": {"inner_ratio": 1.2}}, "best_star.inner_ratio"),

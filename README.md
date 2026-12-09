@@ -35,7 +35,7 @@ All four subfigures share a closed `2.5 pt` `#283236` axes frame, inward 4-side 
 
 Create configurable single and grouped comparison bar charts with error bars, value labels, and optimal crown stars (`★`):
 
-- **Single highlighted bar charts**: Highlights `Ours` in CityU Burgundy (`#971B49`) against `#9BBEC0` baselines with crisp `1.95 pt` `#182024` borders and top value labels.
+- **Single highlighted bar charts**: Strictly enforces the two-color focal highlight scheme — `#9BBEC0` (`#CBDDDE` with `0.52` white-knockout glaze) for baselines and CityU Burgundy (`#971B49`, `#C988A0` with `0.52` white-knockout glaze) for the focal bar (auto-matching `Ours` or the optimal bar when `--highlight-label` is omitted, with no multi-color single-bar fallback), paired with crisp `1.95 pt` `#182024` borders and top value labels.
 - **Multi-benchmark grouped bar charts**: Uses the 5-color contrast sequence (`#7FB1B1 -> #4C79A2 -> #CC95A1 -> #004E51 -> #971B49`), `1.70 pt` `#182024` borders, `group_bar_scale = 0.80` clean inter-bar air gaps, and major-only y-gridlines.
 - **Gridline-knockout soft glaze (`face_alpha: 0.52`, `knockout_white: true`)** keeps light fills clean without gridline bleed.
 - **Five-pointed crown star (`best_star`)**: Marks optimal bars with a compact straight-edged miter star (`inner_ratio: 0.50`, `9.0 pt` single / `8.5 pt` grouped) and a `"Best result"` legend entry (automatically rendering a split half-`#004E51` / half-`#971B49` star when both green and burgundy series win across benchmarks).

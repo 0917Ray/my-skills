@@ -186,7 +186,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
 INTEGER_FIELDS = {"figure.dpi", "output.dpi", "axis.target_y_ticks", "axis.y_minor_subdivisions", "value_labels.max_iter"}
 POSITIVE_FIELDS = {"bars.bar_width", "bars.group_width", "bars.group_bar_scale", "spines.linewidth", "font.size", "font.title_size", "font.label_size", "font.tick_size", "font.legend_size", "value_labels.fontsize", "best_star.size", "best_star.grouped_size", "best_star.inner_ratio"}
 NONNEGATIVE_FIELDS = {"bars.edge_width", "bars.grouped_edge_width", "errorbar.linewidth", "errorbar.capsize", "errorbar.capthick", "axis.top_margin", "axis.label_top_margin", "axis.lower_margin", "grid.major_width", "grid.minor_width", "value_labels.offset_fraction", "value_labels.pad_pixels", "best_star.edge_width", "best_star.offset_points", "best_star.pad_pixels", "legend.columnspacing", "output.pad_inches"}
-ENUM_FIELDS = {"data.mode": (None, "single", "grouped"), "bars.color_mode": ("highlight", "palette")}
+ENUM_FIELDS = {"data.mode": (None, "single", "grouped"), "bars.color_mode": ("highlight",)}
 
 
 def validate_specific_config(config: dict[str, Any]) -> None:
@@ -726,6 +726,36 @@ def apply_text(ax: plt.Axes, config: dict[str, Any]) -> None:
         ax.set_ylabel(text["ylabel"])
 
 
+def resolve_single_highlight_index(
+    labels: list[str],
+    values: np.ndarray,
+    highlight_label: str | None,
+    higher_is_better: bool,
+) -> int:
+    if highlight_label is not None and highlight_label.strip():
+        target = highlight_label.strip()
+        if target in labels:
+            return labels.index(target)
+        raise ValueError(
+            f"highlight_label {highlight_label!r} not found in categories: {labels}."
+        )
+    if "Ours" in labels:
+        return labels.index("Ours")
+    for idx, label in enumerate(labels):
+        if label.strip().lower() == "ours":
+            return idx
+    ours_candidates = [
+        idx
+        for idx, label in enumerate(labels)
+        if label.strip().lower().startswith(("ours ", "ours(", "ours-", "ours_"))
+    ]
+    if ours_candidates:
+        sub_vals = values[ours_candidates]
+        best_local = int(np.argmax(sub_vals) if higher_is_better else np.argmin(sub_vals))
+        return ours_candidates[best_local]
+    return int(np.argmax(values) if higher_is_better else np.argmin(values))
+
+
 def plot_single_bar(
     labels: list[str],
     values: np.ndarray,
@@ -739,16 +769,14 @@ def plot_single_bar(
     bars_cfg = config["bars"]
     x = np.arange(len(labels))
 
-    if bars_cfg["color_mode"] == "highlight" and highlight_label in labels:
-        highlight_index = labels.index(highlight_label)
-        face_colors = [c["bar_gray_face"]] * len(labels)
-        edge_colors = [c["bar_gray_edge"]] * len(labels)
+    face_colors = [c["bar_gray_face"]] * len(labels)
+    edge_colors = [c["bar_gray_edge"]] * len(labels)
+    if len(labels) > 0:
+        highlight_index = resolve_single_highlight_index(
+            labels, values, highlight_label, config["best_star"]["higher_is_better"]
+        )
         face_colors[highlight_index] = bars_cfg["highlight_color"]
         edge_colors[highlight_index] = bars_cfg["highlight_color"]
-    else:
-        palette = bars_cfg["palette"]
-        face_colors = [palette[i % len(palette)] for i in range(len(labels))]
-        edge_colors = face_colors
     if bars_cfg["edge_color"] is not None:
         edge_colors = [bars_cfg["edge_color"]] * len(labels)
 
@@ -1015,7 +1043,11 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--series-column", default=None, help="Series column for grouped mode.")
     parser.add_argument("--value-column", default=None, help="Metric value column.")
     parser.add_argument("--error-column", default=None, help="Optional symmetric error column.")
-    parser.add_argument("--highlight-label", default=None, help="Single-mode label to highlight.")
+    parser.add_argument(
+        "--highlight-label",
+        default=None,
+        help="Single-mode label to highlight in #971B49 (defaults to 'Ours' if present, else the optimal bar).",
+    )
     parser.add_argument("--title", default=None)
     parser.add_argument("--xlabel", default=None)
     parser.add_argument("--ylabel", default=None)
